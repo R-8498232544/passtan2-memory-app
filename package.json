@@ -1,0 +1,9 @@
+{
+  "name": "passtan2-memory-app",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "python3 -m http.server 4173",
+    "check": "node --check app.js && node --check sw.js && node --check data/passtan2-words.js"
+  }
+}

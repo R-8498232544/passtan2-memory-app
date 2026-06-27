@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#126c65" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="パス単2級" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <title>パス単2級 暗記</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar" aria-label="学習メニュー">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">2</span>
+          <div>
+            <h1>パス単2級 暗記</h1>
+            <p id="deckMeta">全単語</p>
+          </div>
+        </div>
+
+        <nav class="tabs" aria-label="表示切り替え">
+          <button class="tab active" data-view="cards" type="button">カード</button>
+          <button class="tab" data-view="quiz" type="button">テスト</button>
+          <button class="tab" data-view="list" type="button">一覧</button>
+          <button class="tab" data-view="settings" type="button">読込</button>
+        </nav>
+
+        <section class="panel stats" aria-label="進捗">
+          <div>
+            <span class="label">今日</span>
+            <strong id="todayCount">0</strong>
+          </div>
+          <div>
+            <span class="label">覚えた</span>
+            <strong id="knownCount">0</strong>
+          </div>
+          <div>
+            <span class="label">苦手</span>
+            <strong id="weakCount">0</strong>
+          </div>
+        </section>
+
+        <section class="panel">
+          <label for="rangeSelect">範囲</label>
+          <select id="rangeSelect"></select>
+          <label for="statusSelect">状態</label>
+          <select id="statusSelect">
+            <option value="all">すべて</option>
+            <option value="new">未学習</option>
+            <option value="weak">苦手</option>
+            <option value="known">覚えた</option>
+          </select>
+          <label class="toggle">
+            <input id="shuffleToggle" type="checkbox" checked />
+            <span>シャッフル</span>
+          </label>
+        </section>
+      </aside>
+
+      <main class="main">
+        <section class="toolbar" aria-label="学習操作">
+          <div class="search-wrap">
+            <input id="searchInput" type="search" placeholder="英単語・意味・例文で検索" />
+          </div>
+          <button id="resetSessionBtn" class="icon-button" type="button" aria-label="セッションをリセット" title="セッションをリセット">↺</button>
+          <button id="exportBtn" class="icon-button" type="button" aria-label="進捗を書き出し" title="進捗を書き出し">⇩</button>
+        </section>
+
+        <section id="cardsView" class="view active" aria-label="単語カード">
+          <div class="study-layout">
+            <div class="card-stage">
+              <article id="flashcard" class="flashcard" tabindex="0" aria-live="polite">
+                <div class="card-topline">
+                  <span id="cardIndex">1 / 1</span>
+                  <span id="cardStatus" class="status-pill">未学習</span>
+                </div>
+                <div class="word-row">
+                  <p id="wordText" class="word">word</p>
+                  <button id="speakBtn" class="icon-button" type="button" aria-label="発音" title="発音">▶</button>
+                </div>
+                <p id="phoneticText" class="phonetic"></p>
+                <div id="answerArea" class="answer-area hidden">
+                  <p id="meaningText" class="meaning"></p>
+                  <p id="exampleText" class="example"></p>
+                </div>
+                <p id="hintText" class="hint">カードをクリックして答えを表示</p>
+              </article>
+            </div>
+
+            <div class="actions" aria-label="カード評価">
+              <button id="prevBtn" class="secondary" type="button">前へ</button>
+              <button id="showBtn" class="primary" type="button">答え</button>
+              <button id="nextBtn" class="secondary" type="button">次へ</button>
+              <button id="weakBtn" class="danger" type="button">苦手</button>
+              <button id="knownBtn" class="success" type="button">覚えた</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="quizView" class="view" aria-label="四択テスト">
+          <div class="quiz-shell">
+            <div class="quiz-head">
+              <div>
+                <span class="label">四択テスト</span>
+                <h2 id="quizWord">word</h2>
+              </div>
+              <button id="newQuizBtn" class="secondary" type="button">次の問題</button>
+            </div>
+            <div id="quizChoices" class="choices"></div>
+            <p id="quizResult" class="quiz-result" aria-live="polite"></p>
+          </div>
+        </section>
+
+        <section id="listView" class="view" aria-label="単語一覧">
+          <div class="list-head">
+            <h2>単語一覧</h2>
+            <span id="listCount" class="label">0語</span>
+          </div>
+          <div id="wordList" class="word-list"></div>
+        </section>
+
+        <section id="settingsView" class="view" aria-label="データ読込">
+          <div class="settings-grid">
+            <section class="panel wide">
+              <h2>CSVを読み込む</h2>
+              <p class="subtle">列名は word, meaning, example, unit, phonetic に対応しています。word と meaning だけでも使えます。</p>
+              <input id="csvFile" type="file" accept=".csv,text/csv" />
+              <div class="button-row">
+                <button id="downloadTemplateBtn" class="secondary" type="button">テンプレート</button>
+                <button id="restoreSampleBtn" class="secondary" type="button">全単語に戻す</button>
+              </div>
+            </section>
+            <section class="panel wide">
+              <h2>使い方</h2>
+              <p class="subtle">書籍や自作ノートから作ったCSVを読み込むと、この端末のブラウザに保存されます。学習状態も自動保存されます。</p>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+    <button id="updateNotice" class="update-notice" type="button" hidden>更新</button>
+
+    <script src="data/passtan2-words.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
